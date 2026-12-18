@@ -1,0 +1,342 @@
+[
+  {
+    "updatedAt": "2026-01-01T00:00:00.000Z",
+    "createdAt": "2026-01-01T00:00:00.000Z",
+    "id": "leadQualifyDemo1",
+    "name": "Lead qualification",
+    "description": null,
+    "active": true,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "lead-intake",
+          "responseMode": "responseNode",
+          "options": {}
+        },
+        "id": "b1f5e0a2-6d4c-4e3b-9a7f-2c8d1e0f3a51",
+        "name": "Lead webhook",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          0,
+          300
+        ],
+        "webhookId": "e4c7a1d2-3b5f-4a6e-8d9c-0f1e2a3b4c5d"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.LEAD_SERVICE_URL }}/qualify",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify($json.body) }}",
+          "options": {
+            "timeout": 300000
+          }
+        },
+        "id": "c2a6f1b3-7e5d-4f4c-8b8a-3d9e2f1a4b62",
+        "name": "Qualify lead",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          220,
+          300
+        ],
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "d3b7a2c4-8f6e-4a5d-9c9b-4e0f3a2b5c73",
+                "leftValue": "={{ $json.duplicate }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "d3b7a2c4-8f6e-4a5d-9c9b-4e0f3a2b5c74",
+        "name": "Is duplicate",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          440,
+          200
+        ]
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "e4c8b3d5-9a7f-4b6e-8d0c-5f1a4b3c6d84",
+                "leftValue": "={{ $json.score }}",
+                "rightValue": 60,
+                "operator": {
+                  "type": "number",
+                  "operation": "gte"
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "e4c8b3d5-9a7f-4b6e-8d0c-5f1a4b3c6d85",
+        "name": "Score at or above threshold",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          660,
+          300
+        ]
+      },
+      {
+        "parameters": {
+          "fromEmail": "sales.desk@example.com",
+          "toEmail": "={{ $('Lead webhook').first().json.body.email }}",
+          "subject": "={{ 'Re: your enquiry, ' + ($('Lead webhook').first().json.body.company || 'your team') }}",
+          "emailFormat": "text",
+          "text": "=Hello {{ $('Lead webhook').first().json.body.name || 'there' }},\n\nthank you for your message. Based on what you wrote, a short call with our team would be the next step; reply with two times that suit you.\n\nKind regards,\nthe sales desk\n\n-- internal note, remove before sending --\nscore {{ $('Qualify lead').first().json.score }}, segment {{ $('Qualify lead').first().json.segment }}, source {{ $('Qualify lead').first().json.source }}: {{ $('Qualify lead').first().json.reason }}\n",
+          "options": {
+            "appendAttribution": false
+          }
+        },
+        "id": "f5d9c4e6-0b8a-4c7f-9e1d-6a2b5c4d7e95",
+        "name": "Draft reply",
+        "type": "n8n-nodes-base.emailSend",
+        "typeVersion": 2.1,
+        "position": [
+          880,
+          200
+        ],
+        "webhookId": "a6e0d5f7-1c9b-4d8a-8f2e-7b3c6d5e8fa6",
+        "credentials": {
+          "smtp": {
+            "id": "smtpSinkFake0001",
+            "name": "SMTP sink (local fake)"
+          }
+        }
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
+          "options": {}
+        },
+        "id": "a7f1e6a8-2d0c-4e9b-9a3f-8c4d7e6f9ab7",
+        "name": "Row: qualified",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1100,
+          200
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'not qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
+          "options": {}
+        },
+        "id": "b8a2f7b9-3e1d-4f0c-8b4a-9d5e8f7a0bc8",
+        "name": "Row: not qualified",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          880,
+          400
+        ]
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ '', $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'needs review', '', '', '', 'the qualify service gave no result' ]] }) }}",
+          "options": {}
+        },
+        "id": "c9b3a8ca-4f2e-4a1d-9c5b-0e6f9a8b1cd9",
+        "name": "Row: needs review",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          440,
+          500
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "firstIncomingItem",
+          "options": {}
+        },
+        "id": "dac4b9db-5a3f-4b2e-8d6c-1f7a0b9c2dea",
+        "name": "Respond to webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1320,
+          300
+        ]
+      }
+    ],
+    "connections": {
+      "Lead webhook": {
+        "main": [
+          [
+            {
+              "node": "Qualify lead",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Qualify lead": {
+        "main": [
+          [
+            {
+              "node": "Is duplicate",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Row: needs review",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Is duplicate": {
+        "main": [
+          [
+            {
+              "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Score at or above threshold",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Score at or above threshold": {
+        "main": [
+          [
+            {
+              "node": "Draft reply",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Row: not qualified",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Draft reply": {
+        "main": [
+          [
+            {
+              "node": "Row: qualified",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Row: qualified": {
+        "main": [
+          [
+            {
+              "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Row: not qualified": {
+        "main": [
+          [
+            {
+              "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Row: needs review": {
+        "main": [
+          [
+            {
+              "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "staticData": null,
+    "meta": null,
+    "nodeGroups": [],
+    "pinData": {},
+    "versionId": "sanitized-version-id",
+    "activeVersionId": "sanitized-version-id",
+    "versionCounter": 1,
+    "triggerCount": 1,
+    "sourceWorkflowId": null,
+    "tags": [],
+    "shared": [],
+    "versionMetadata": {
+      "name": null,
+      "description": null
+    }
+  }
+]

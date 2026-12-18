@@ -1,0 +1,10 @@
+{
+  "decisions": {
+    "duplicate": 1,
+    "needs review": 1,
+    "not qualified": 8,
+    "qualified": 11
+  },
+  "posts": 21,
+  "threshold": 60
+}

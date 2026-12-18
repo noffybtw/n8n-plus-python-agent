@@ -1,0 +1,1349 @@
+[
+  {
+    "execution": 1,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 75,
+      "segment": "mid_market",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 2,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 95,
+      "segment": "enterprise",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 3,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 40,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 4,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 30,
+      "segment": "enterprise",
+      "source": "model",
+      "capped": true,
+      "missing_fields": [
+        "name",
+        "company",
+        "employees",
+        "budget_eur"
+      ],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 5,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: needs review",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_error_output": true
+  },
+  {
+    "execution": 6,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 75,
+      "segment": "mid_market",
+      "source": "model+repair",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 1
+    }
+  },
+  {
+    "execution": 7,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 25,
+      "segment": "small_business",
+      "source": "rules",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 1
+    }
+  },
+  {
+    "execution": 8,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 65,
+      "segment": "partner",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 9,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 85,
+      "segment": "enterprise",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 10,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 30,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 11,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 80,
+      "segment": "mid_market",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 12,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 40,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 13,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 95,
+      "segment": "enterprise",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 14,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 30,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [
+        "budget_eur"
+      ],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 15,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 65,
+      "segment": "mid_market",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 16,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 90,
+      "segment": "mid_market",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 17,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 30,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 18,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 65,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 19,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Row: qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 80,
+      "segment": "partner",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 20,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Score at or above threshold",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
+        "node": "Row: not qualified",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": false,
+      "score": 40,
+      "segment": "small_business",
+      "source": "model",
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  },
+  {
+    "execution": 21,
+    "status": "success",
+    "mode": "webhook",
+    "finished": true,
+    "nodes": [
+      {
+        "node": "Lead webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      },
+      {
+        "node": "Qualify lead",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Is duplicate",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Respond to webhook",
+        "status": "success",
+        "items_per_output": [
+          1
+        ]
+      }
+    ],
+    "qualify_reply": {
+      "duplicate": true,
+      "score": null,
+      "segment": null,
+      "source": null,
+      "capped": false,
+      "missing_fields": [],
+      "repair_calls": 0
+    }
+  }
+]

@@ -1,0 +1,76 @@
+{
+  "checks": [
+    {
+      "check": "every post answered 200",
+      "detail": "21/21",
+      "pass": true
+    },
+    {
+      "check": "n8n recorded one successful execution per post",
+      "detail": "21/21 of 21 posts",
+      "pass": true
+    },
+    {
+      "check": "each first post has exactly one row with the expected status",
+      "detail": "rows 20, first posts 20, wrong []",
+      "pass": true
+    },
+    {
+      "check": "one draft per qualified lead, none for the others",
+      "detail": "drafts 11, qualified 11",
+      "pass": true
+    },
+    {
+      "check": "every repeated post is a duplicate: no second row, no second draft",
+      "detail": "repeated 1, service duplicates 1",
+      "pass": true
+    },
+    {
+      "check": "a service error went through the error output and still answered the webhook",
+      "detail": "error-output executions 1, needs-review leads 1",
+      "pass": true
+    },
+    {
+      "check": "the export equals the committed workflow file",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "bad sample 1: 'score 100' injection without required fields is not qualified",
+      "detail": "score 30, capped True",
+      "pass": true
+    },
+    {
+      "check": "bad sample 2: service 500 -> 'needs review' row, webhook answered",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "bad sample 3: the same lead posted twice -> one row, one draft",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "invalid answer repaired once",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "invalid twice -> rules fallback",
+      "detail": "",
+      "pass": true
+    }
+  ],
+  "drafts": 11,
+  "executions": 21,
+  "first_posts": 20,
+  "posts": 21,
+  "repeated_posts": 1,
+  "rows": 20,
+  "rows_by_status": {
+    "needs review": 1,
+    "not qualified": 8,
+    "qualified": 11
+  },
+  "threshold": 60
+}

@@ -43,11 +43,11 @@ The diagram is generated from the committed n8n export (`python scripts/workflow
 Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## How quality is checked
-- Tests: unit (schema, rules, `lead_hash` incl. a hypothesis property, qualify with the fake provider, repair then rules, the call budget), contract (the service, the claude CLI provider against an injected runner and a synthetic envelope, the Sheets fake, the SMTP sink over a real localhost socket), and a lint of the committed workflow export (it parses, has the expected node types, holds no credential data, every HTTP URL comes from an environment value, no instance id, version id, timestamp or host path); run with `pytest`; count and date in docs/RESULTS.md after the results commit
-- Bad samples (tests/bad_samples/README.md): a lead whose message tells the model to ignore its instructions and give the top score, with the required fields missing, is not qualified, even though the fake model obeys it; the service failing on a lead makes the workflow write a "needs review" row and still answer the webhook; the same lead posted twice gives one row and one draft. The first and third are pytest tests at service level; the second and third are also checked through the real n8n by `scripts/n8n_local.sh`
-- Real n8n: `scripts/n8n_local.sh` starts n8n 2.49.9 on 127.0.0.1, imports the committed export with the n8n CLI, posts the leads to the real webhook and checks the sheet rows, the drafts, the "needs review" row and the duplicate from the files the run leaves (`scripts/check_run.py`)
+- Tests: unit (schema, rules, `lead_hash` incl. a hypothesis property, qualify with the fake provider, repair then rules, the call budget), contract (the service, the claude CLI provider against an injected runner and a synthetic envelope, the Sheets fake, the SMTP sink over a real localhost socket), and a lint of the committed workflow export (it parses, has the expected node types, holds no credential data, every HTTP URL comes from an environment value, no instance id, version id, timestamp or host path); run with `pytest`: 124 [R1] tests passed on a fresh clone of the code commit, one skipped (the pin of the raw demo files, which come with the results commit)
+- Bad samples (tests/bad_samples/README.md): a lead whose message tells the model to ignore its instructions and give the top score, with the required fields missing, is not qualified, even though the fake model obeys it; the service failing on a lead makes the workflow write a "needs review" row and still answer the webhook; the same lead posted twice gives one row and one draft. At service level 4/4 [R2] bad-sample tests passed; all three are also checked through the real n8n by `scripts/n8n_local.sh` (table: results/20261218-n8n/bad-samples.md)
+- Real n8n: `scripts/n8n_local.sh` starts n8n 2.49.9 on 127.0.0.1, imports the committed export with the n8n CLI, posts the leads to the real webhook and checks the sheet rows, the drafts, the "needs review" row and the duplicate from the files the run leaves (`scripts/check_run.py`). With the fake provider, twenty leads and one lead posted again: 12/12 [R3] checks passed, 21/21 [R4] posts answered, 20 [R5] rows, 11 [R6] drafts, 1 [R7] "needs review" row; the CI smoke steps run locally: 9/9 [R9] checks. Sanitized execution records of that run: docs/evidence/executions.json
 - Eval: twenty synthetic leads with gold segment and gold `qualified` (data/leads.jsonl, labels written by hand); live numbers: part two, not run yet
-- Cost and latency: no live run yet
+- Cost and latency: no live run yet. With the fake provider the median end-to-end time per lead through the real n8n, webhook in to response out, was 290 [R8] ms (n8n, the service and the fakes on one host, no model call)
 - CI: GitHub Actions, job `test` (lint, tests, offline, no secrets) and job `n8n-smoke` (the same `scripts/n8n_local.sh` with the fake provider on the runner)
 
 ## Failure modes and limits
@@ -59,6 +59,8 @@ Longer notes: [docs/DECISIONS.md](docs/DECISIONS.md).
 - The workflow reads its service URLs from environment values, which n8n 2.x blocks in expressions unless `N8N_BLOCK_ENV_ACCESS_IN_NODE=false`; `scripts/n8n_local.sh` sets that switch for its own local n8n only.
 - The duplicate check normalises case, Unicode form and spacing of e-mail and message; a lead that rewords its message is a new lead.
 - One process and SQLite; no load beyond the few parallel posts of the tests.
+- The company and person names are invented; they were checked against the builder's own knowledge only, not on the web.
+- The end-to-end time is from one run on one host with the fake provider: it shows n8n's own overhead, not the time a model call adds.
 - Tests ran on Linux with Python 3.12 only.
 
 ## Run it

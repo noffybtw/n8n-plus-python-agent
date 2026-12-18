@@ -1,0 +1,61 @@
+{
+  "checks": [
+    {
+      "check": "every post answered 200",
+      "detail": "5/5",
+      "pass": true
+    },
+    {
+      "check": "n8n recorded one successful execution per post",
+      "detail": "5/5 of 5 posts",
+      "pass": true
+    },
+    {
+      "check": "each first post has exactly one row with the expected status",
+      "detail": "rows 4, first posts 4, wrong []",
+      "pass": true
+    },
+    {
+      "check": "one draft per qualified lead, none for the others",
+      "detail": "drafts 2, qualified 2",
+      "pass": true
+    },
+    {
+      "check": "every repeated post is a duplicate: no second row, no second draft",
+      "detail": "repeated 1, service duplicates 1",
+      "pass": true
+    },
+    {
+      "check": "a service error went through the error output and still answered the webhook",
+      "detail": "error-output executions 1, needs-review leads 1",
+      "pass": true
+    },
+    {
+      "check": "the export equals the committed workflow file",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "bad sample 2: service 500 -> 'needs review' row, webhook answered",
+      "detail": "",
+      "pass": true
+    },
+    {
+      "check": "bad sample 3: the same lead posted twice -> one row, one draft",
+      "detail": "",
+      "pass": true
+    }
+  ],
+  "drafts": 2,
+  "executions": 5,
+  "first_posts": 4,
+  "posts": 5,
+  "repeated_posts": 1,
+  "rows": 4,
+  "rows_by_status": {
+    "needs review": 1,
+    "not qualified": 1,
+    "qualified": 2
+  },
+  "threshold": 60
+}
