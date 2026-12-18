@@ -1,0 +1,43 @@
+[build-system]
+requires = ["setuptools>=69,<90"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "n8n-plus-python-agent"
+version = "0.1.0"
+description = "A real n8n workflow sends each new lead to a Python service for LLM qualification, logs it to a sheet and prepares a reply draft"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Yaroslav Kostyk" }]
+dependencies = [
+  "fastapi>=0.168,<0.169",
+  "uvicorn>=0.58,<0.59",
+  "pydantic>=2.14,<2.15",
+  "httpx>=0.29,<0.30",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=9.2,<10",
+  "pytest-socket>=0.8.1,<0.9",
+  "hypothesis>=6.174,<7",
+  "ruff>=0.17.7,<0.18",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["lead_agent*", "fakes*"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM"]
+
+[tool.pytest.ini_options]
+addopts = "-q --disable-socket --allow-unix-socket"
+testpaths = ["tests"]
+pythonpath = ["."]

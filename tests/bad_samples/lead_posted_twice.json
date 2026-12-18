@@ -1,0 +1,4 @@
+[
+  {"ref": "BAD-3", "name": "Maya Lindqvist", "email": "maya.lindqvist@example.com", "company": "Brindlemoor Analytics", "employees": 240, "budget_eur": 18000, "message": "Can we book a demo for a team of forty?"},
+  {"ref": "BAD-3", "name": "Maya Lindqvist", "email": " Maya.Lindqvist@EXAMPLE.com", "company": "Brindlemoor Analytics", "employees": 240, "budget_eur": 18000, "message": "can we book a demo  for a team of forty? "}
+]

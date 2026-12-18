@@ -1,0 +1,16 @@
+{
+  "spreadsheetId": "demo-leads",
+  "tableRange": "Leads!A1:H4",
+  "updates": {
+    "spreadsheetId": "demo-leads",
+    "updatedRange": "Leads!A5:H5",
+    "updatedRows": 1,
+    "updatedColumns": 8,
+    "updatedCells": 8,
+    "updatedData": {
+      "range": "Leads!A5:H5",
+      "majorDimension": "ROWS",
+      "values": [["abc", "def"]]
+    }
+  }
+}

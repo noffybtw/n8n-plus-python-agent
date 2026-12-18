@@ -1,0 +1,6 @@
+{
+  "origin": "shape from the public Sheets API reference (spreadsheets.values.append, AppendValuesResponse with includeValuesInResponse=true) as remembered by the builder, not captured, not checked against Google; every value invented",
+  "command": "none: no Google account was used",
+  "date": "2026-12-18",
+  "tool_version": "Google Sheets API v4 (as remembered)"
+}

@@ -1,0 +1,45 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -q
+      - run: python scripts/check_results.py
+  n8n-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with: { python-version: "3.12", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -e .
+      - name: Node 24.24.0 from the official tarball, checked against its published SHA-256
+        run: |
+          curl -fsSLo "$RUNNER_TEMP/node.tar.xz" https://nodejs.org/dist/v24.24.0/node-v24.24.0-linux-x64.tar.xz
+          echo "e18f625c59096773a08eabc889e41a9b44a265478ca3ad36441b66f8216dde17  $RUNNER_TEMP/node.tar.xz" | sha256sum -c -
+          tar -xJf "$RUNNER_TEMP/node.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/node-v24.24.0-linux-x64/bin" >> "$GITHUB_PATH"
+      - run: npx --yes n8n@2.49.9 --version
+      - name: real n8n, fake provider, 3 leads + the duplicate + the 500 lead
+        run: bash scripts/n8n_local.sh "$RUNNER_TEMP/n8n-out"
+        env:
+          N8N_CMD: npx --yes n8n@2.49.9
+          LEADS: data/smoke.jsonl
+          REPEAT: L01
