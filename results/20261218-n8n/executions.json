@@ -37,17 +37,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -106,17 +108,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -178,7 +182,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -240,7 +245,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -288,10 +294,19 @@
         ]
       },
       {
+        "node": "Run stopped by the service",
+        "status": "success",
+        "items_per_output": [
+          0,
+          1
+        ]
+      },
+      {
         "node": "Row: needs review",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -342,17 +357,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -414,7 +431,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -473,17 +491,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -542,17 +562,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -614,7 +636,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -673,17 +696,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -745,7 +770,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -804,17 +830,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -876,7 +904,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -937,17 +966,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -1006,17 +1037,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -1078,7 +1111,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {
@@ -1137,17 +1171,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -1206,17 +1242,19 @@
         ]
       },
       {
-        "node": "Draft reply",
-        "status": "success",
-        "items_per_output": [
-          1
-        ]
-      },
-      {
         "node": "Row: qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
+        ]
+      },
+      {
+        "node": "Draft reply",
+        "status": "success",
+        "items_per_output": [
+          1,
+          0
         ]
       },
       {
@@ -1278,7 +1316,8 @@
         "node": "Row: not qualified",
         "status": "success",
         "items_per_output": [
-          1
+          1,
+          0
         ]
       },
       {

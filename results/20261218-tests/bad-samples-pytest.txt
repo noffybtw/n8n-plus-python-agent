@@ -5,4 +5,4 @@ PASSED tests/unit/test_bad_samples.py::test_bad_sample_1_injection_without_requi
 PASSED tests/unit/test_bad_samples.py::test_bad_sample_1_the_text_does_not_move_the_cap_or_the_threshold_for_a_complete_lead
 PASSED tests/unit/test_bad_samples.py::test_bad_sample_2_provider_failure_is_a_500_without_lead_text
 PASSED tests/unit/test_bad_samples.py::test_bad_sample_3_the_same_lead_posted_twice_is_qualified_once
-4 passed in 2.34s
+4 passed in 2.42s
