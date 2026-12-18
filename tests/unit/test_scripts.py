@@ -197,3 +197,17 @@ def test_the_poster_measures_each_post_and_masks_addresses_on_disk(tmp_path, clo
         ("L01", 2, 200, 1000),
     ]
     assert "@" not in out.read_text() and rows[0]["response"]["email"] == "<email>"
+
+
+@pytest.mark.allow_hosts(["127.0.0.1"])
+def test_a_post_that_cannot_connect_is_a_row_with_status_zero_not_a_crash(tmp_path, clock):
+    import socket
+
+    with socket.socket() as s:  # a port nobody listens on: bind, read it, close
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    out = tmp_path / "responses.jsonl"
+    lead = gold_rows()[0]["lead"]
+    n = post.post_all(f"http://127.0.0.1:{port}/webhook/lead-intake", [lead], out, clock=clock)
+    [row] = [json.loads(x) for x in out.read_text().splitlines()]
+    assert n == 1 and row["status"] == 0 and row["response"] == {"error": "URLError"}

@@ -37,7 +37,7 @@ def build_app(args: argparse.Namespace):
         if args.calls is None:
             raise SystemExit("--calls is required with the claude-cli provider")
         budget = CallBudget(args.calls, args.cap)
-        provider = ClaudeCliProvider(budget, model=args.model)
+        provider = ClaudeCliProvider(budget, model=args.model, timeout_s=args.cli_timeout)
 
         def may_repair(_lead) -> bool:
             return budget.used_of_kind("repair") < args.max_repairs
@@ -147,6 +147,12 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cap", type=int, default=0, help="counted CLI starts allowed (max 25)")
     p.add_argument("--max-repairs", type=int, default=0, help="repair calls allowed in the run")
     p.add_argument("--model", default="claude-sonnet-5-5")
+    p.add_argument(
+        "--cli-timeout",
+        type=float,
+        default=120.0,
+        help="seconds per CLI start; a start and its retry stay inside the 300 s node timeout",
+    )
     p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("post", help="post leads to the n8n webhook")
@@ -154,7 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--leads", type=Path, default=DEFAULT_LEADS)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--repeat", action="append", default=[], help="ref to post a second time")
-    p.add_argument("--timeout", type=float, default=240.0)
+    p.add_argument("--timeout", type=float, default=330.0)
     p.set_defaults(func=cmd_post)
 
     p = sub.add_parser("report", help="numbers of a run from its stored rows")

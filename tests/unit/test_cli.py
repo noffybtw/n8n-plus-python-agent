@@ -75,3 +75,13 @@ def test_remaining_lists_the_leads_without_a_stored_answer(tmp_path):
     assert main(["remaining", "--records", str(records), "--out", str(out)]) == 0
     refs = [json.loads(x)["lead"]["ref"] for x in out.read_text().splitlines()]
     assert refs[:2] == ["L02", "L03"] and len(refs) == 19
+
+
+def test_two_cli_starts_fit_inside_the_node_timeout_of_the_workflow():
+    from lead_agent.workflow import load_export, node
+
+    node_ms = node(load_export(), "Qualify lead")["parameters"]["options"]["timeout"]
+    parser_default = 120.0  # serve --cli-timeout
+    assert 2 * parser_default * 1000 < node_ms < 330.0 * 1000  # poster waits longer than n8n
+    src = (ROOT / "lead_agent" / "cli.py").read_text()
+    assert "default=120.0" in src and "default=330.0" in src

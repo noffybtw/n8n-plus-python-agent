@@ -1,5 +1,8 @@
 """Post leads to the n8n webhook one by one and store what came back (stdlib only).
 
+The poster waits up to 330 s per post: longer than the 300 s timeout of the workflow's "Qualify
+lead" node, so a slow service ends as a "needs review" row in n8n, not as a poster timeout. A post
+that times out or cannot connect anyway is stored with status 0, and the batch goes on.
 The elapsed time is measured here, from just before the request is sent to the end of the
 response body: webhook in to response out, as the caller sees it. Rows go through the same scrub
 as every other record, so e-mail addresses in the echoed sheet row are masked on disk.
@@ -36,6 +39,9 @@ def post_one(url: str, lead: dict, timeout: float, clock: Callable[[], float]) -
             status, raw = resp.status, resp.read()
     except urllib.error.HTTPError as exc:
         status, raw = exc.code, exc.read()
+    except (urllib.error.URLError, TimeoutError, ConnectionError) as exc:
+        elapsed_ms = round((clock() - started) * 1000)
+        return {"status": 0, "elapsed_ms": elapsed_ms, "response": {"error": type(exc).__name__}}
     elapsed_ms = round((clock() - started) * 1000)
     try:
         payload = json.loads(raw.decode("utf-8")) if raw else None
@@ -49,7 +55,7 @@ def post_all(
     leads: Iterable[dict],
     out: Path,
     repeat_refs: Iterable[str] = (),
-    timeout: float = 240.0,
+    timeout: float = 330.0,
     clock: Callable[[], float] = time.monotonic,
 ) -> int:
     """Each lead once, in file order, then the leads named in repeat_refs once more."""

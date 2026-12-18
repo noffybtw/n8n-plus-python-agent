@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import multiprocessing
+import time
 
 import pytest
 
@@ -24,8 +25,14 @@ def test_every_kind_counts_and_call_n_plus_one_is_refused(tmp_path):
     assert b.used_of_kind("repair") == 1 and lines[0]["ts"].startswith("2026-01-01")
 
 
+def slow_now() -> str:
+    # runs between the count and the append: it widens the window a lost lock would leave open
+    time.sleep(0.003)
+    return "2026-01-01T00:00:00+00:00"
+
+
 def _spend_many(path, n, out):
-    b = CallBudget(path, 25)
+    b = CallBudget(path, 25, now=slow_now)
     got = 0
     for _ in range(n):
         try:
@@ -36,17 +43,17 @@ def _spend_many(path, n, out):
     out.put(got)
 
 
-def test_two_processes_on_one_counter_never_pass_the_cap(tmp_path):
+def test_processes_on_one_counter_never_pass_the_cap(tmp_path):
     path = tmp_path / "c.jsonl"
     q = multiprocessing.get_context("fork").Queue()
     procs = [
-        multiprocessing.get_context("fork").Process(target=_spend_many, args=(path, 20, q))
-        for _ in range(2)
+        multiprocessing.get_context("fork").Process(target=_spend_many, args=(path, 10, q))
+        for _ in range(4)
     ]
     for p in procs:
         p.start()
     for p in procs:
         p.join()
-    assert q.get() + q.get() == 25
+    assert sum(q.get() for _ in procs) == 25
     ns = [json.loads(x)["n"] for x in path.read_text().splitlines()]
     assert sorted(ns) == list(range(1, 26))

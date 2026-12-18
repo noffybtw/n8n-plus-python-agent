@@ -30,6 +30,10 @@ CLI falls back to its own stored login, which may have expired). `serve` refuses
 when ANTHROPIC_API_KEY, ANTHROPIC_AUTH_TOKEN, ANTHROPIC_BASE_URL, CLAUDE_CODE_USE_BEDROCK or CLAUDE_CODE_USE_VERTEX
 is set. n8n itself is started without CLAUDE_CODE_OAUTH_TOKEN in its environment (it can read `$env` in this setup).
 
+Timeouts: each CLI start may take 120 s (`serve --cli-timeout`), so a start and its retry end inside the 300 s
+timeout of the "Qualify lead" node; the poster waits 330 s, so a slow lead ends as a "needs review" row in n8n,
+not as a poster timeout. A post that still times out or cannot connect is stored with status 0.
+
 When a lead gets no answer: an error envelope, a CLI that cannot start, a non-zero exit with nothing on stdout, or
 the cap answer that lead with 500 at once (no retry); the workflow writes a "needs review" row for it and the batch
 goes on. A timeout or unreadable output gets one counted retry first.
