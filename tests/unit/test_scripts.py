@@ -224,13 +224,14 @@ def test_a_post_that_cannot_connect_is_a_row_with_status_zero_not_a_crash(tmp_pa
 def test_report_times_each_lead_once_by_the_post_of_its_final_row_and_lists_failed_posts():
     gold = {r["lead"]["ref"]: r["gold"] for r in gold_rows()[:2]}
     reply = {"segment": "mid_market", "score": 75, "source": "model"}
+    records_1 = [
+        {"ref": "L01", "outcome": "qualified", "reply": reply},
+        {"ref": "L02", "outcome": "stopped"},
+    ]
     start_1 = (
+        records_1,
         [
-            {"ref": "L01", "outcome": "qualified", "reply": reply},
-            {"ref": "L02", "outcome": "stopped"},
-        ],
-        [
-            {"ref": "L01", "post": 1, "status": 200, "elapsed_ms": 100},
+            {"ref": "L01", "post": 1, "status": 502, "elapsed_ms": 700},  # draft failed
             {"ref": "L02", "post": 1, "status": 503, "elapsed_ms": 9000},
         ],
     )
@@ -239,8 +240,12 @@ def test_report_times_each_lead_once_by_the_post_of_its_final_row_and_lists_fail
         [{"ref": "L02", "post": 1, "status": 200, "elapsed_ms": 300}],
     )
     s = report.summarize(gold, [start_1[0], start_2[0]], [start_1[1], start_2[1]], 60, [])
-    assert s["e2e_leads"] == 2 and s["e2e_ms_mean"] == 200 and s["e2e_ms_max"] == 300
-    assert s["failed_posts"] == [{"start": 1, "ref": "L02", "status": 503, "ms": 9000}]
+    # L02 once, by its start-2 post; L01's final row came from a post that was not answered 200
+    assert s["e2e_leads"] == 1 and s["e2e_ms_mean"] == 300 and s["e2e_ms_max"] == 300
+    assert s["failed_posts"] == [
+        {"start": 1, "ref": "L01", "status": 502, "ms": 700},
+        {"start": 1, "ref": "L02", "status": 503, "ms": 9000},
+    ]
     assert s["answered"] == 2
 
 

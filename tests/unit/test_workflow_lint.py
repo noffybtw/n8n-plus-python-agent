@@ -90,7 +90,7 @@ def test_the_error_output_of_the_service_call_writes_the_needs_review_row():
     assert "needs review" in node(WF, "Row: needs review")["parameters"]["jsonBody"]
 
 
-@pytest.mark.parametrize("name", ROWS)
+@pytest.mark.parametrize("name", ROWS, ids=[x.replace(" ", "-") for x in STATUSES])
 def test_each_row_node_writes_exactly_its_own_status(name):
     body = node(WF, name)["parameters"]["jsonBody"]
     quoted = re.findall(r"'(" + "|".join(STATUSES) + r")'", body)
