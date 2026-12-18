@@ -8,7 +8,7 @@ Longer notes behind the README decision table, and the places where this repo di
 - Live-call cap: 25 counted CLI starts (`lead_agent/providers/budget.py`, docs/LIVE.md): twenty qualification calls and up to five repair calls; retries count too.
 
 ## Why the model does not decide the rules
-The lead goes to the model as one JSON object, after fixed system text that calls it data. Even so a model can follow an instruction inside the message, so nothing it says can reach a rule: the cap is applied after the answer, the threshold sits in the workflow, and the branch is chosen by n8n from the capped number. The fake provider deliberately obeys a message that asks for the top score, so the bad-sample test proves the cap holds against an obeying model, not against a model that ignores the request.
+The lead goes to the model as one JSON object, after fixed system text that calls it data. The model never sees the lead's `ref`: it is our id for the row, not data about the lead, and a model that sees it may echo it back as a key the strict answer schema refuses. Even so a model can follow an instruction inside the message, so nothing it says can reach a rule: the cap is applied after the answer, the threshold sits in the workflow, and the branch is chosen by n8n from the capped number. The fake provider deliberately obeys a message that asks for the top score, so the bad-sample test proves the cap holds against an obeying model, not against a model that ignores the request.
 
 ## Repair, rules and errors
 - The first answer must parse into exactly three keys (`score` 0 to 100, `segment` from a fixed enum, `reason` up to 240 characters); fenced JSON is accepted, anything else is a problem list.
