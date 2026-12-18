@@ -146,7 +146,7 @@
           "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
           "sendBody": true,
           "specifyBody": "json",
-          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash.slice(0, 12), $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
           "options": {}
         },
         "id": "a7f1e6a8-2d0c-4e9b-9a3f-8c4d7e6f9ab7",
@@ -164,7 +164,7 @@
           "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
           "sendBody": true,
           "specifyBody": "json",
-          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash.slice(0, 12), $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'not qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'not qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
           "options": {}
         },
         "id": "b8a2f7b9-3e1d-4f0c-8b4a-9d5e8f7a0bc8",

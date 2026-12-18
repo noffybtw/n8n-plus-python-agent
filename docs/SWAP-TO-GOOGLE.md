@@ -6,7 +6,7 @@ list and the public Sheets API reference as the builder remembers them; nothing 
 ## Google Sheets
 1. In n8n, create a Google Sheets OAuth2 credential (Google Cloud project with the Sheets API enabled, an OAuth
    client of type "Web application", the n8n OAuth callback URL as redirect URI).
-2. Make a spreadsheet with a sheet named `Leads` and the eight columns the workflow writes: short `lead_hash`,
+2. Make a spreadsheet with a sheet named `Leads` and the eight columns the workflow writes: `lead_hash`,
    e-mail, company, status, score, segment, source, reason.
 3. Replace the three HTTP Request nodes "Row: qualified", "Row: not qualified" and "Row: needs review" by Google
    Sheets nodes (operation "Append Row"), with the same eight values mapped to the columns; or keep the HTTP
