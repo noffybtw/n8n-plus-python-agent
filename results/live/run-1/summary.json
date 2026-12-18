@@ -1,0 +1,23 @@
+{
+  "answered": 20,
+  "cost_usd_per_lead": 0.005288,
+  "cost_usd_total": 0.10577,
+  "counted_calls": 25,
+  "e2e_leads": 20,
+  "e2e_ms_max": 8906,
+  "e2e_ms_mean": 5456,
+  "e2e_ms_median": 4626,
+  "failed_posts": [],
+  "leads": 20,
+  "leads_with_error": [],
+  "leads_without_service_row": [],
+  "qualified_agreement": "19/20",
+  "repair_calls": 5,
+  "segment_agreement": "19/20",
+  "sources": {
+    "model": 13,
+    "model+repair": 4,
+    "rules": 3
+  },
+  "threshold": 60
+}

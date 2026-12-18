@@ -1,0 +1,126 @@
+Live runs of docs/LIVE.md on 2026-12-18: the command output of the two runs of run_live.sh, each from its own --no-local clone, each with its
+own counter (cap 25 = 20 qualification starts + up to 5 repairs). Run 1 is in results/live/run-1/, run 2 in results/live/run-2/.
+All times (the `=== HH:MM:SS` stamp) are UTC; the host clock was one hour ahead. The counted calls are stamped in calls.jsonl (UTC too).
+Run 1: 07:39:38 to 07:43:33 UTC, prompt v1, from a clone of 7f9f736. Run 1 left 7 of the 20 first answers invalid (counted from
+  start-1/service.jsonl: `problems` and the first envelope's `result`): an object, then a line starting "Correction:" or "Wait" and a
+  second object (trailing text), the lead's `ref` echoed as a fourth key, or an added `"extra": null`. The five repair calls were used up by
+  L18, so L19 and L20 went to the rules without a repair.
+Run 2: 08:19:17 to 08:23:16 UTC, prompt v2, from a clone of 098119c. Why it exists: strict parsing stayed as it was; the prompt changed
+  (356d75f: the model no longer sees `ref`, and the system text says: exactly three keys, write the object once, nothing after it).
+  Run 2 is a second run with the changed prompt, with its own counter; it does not continue run 1.
+Line cut: run_live.sh prints each `===` command line through `cut -c1-200`: the two `report` command lines are cut there (the
+  --responses path is cut, nothing after it, the --calls and --out arguments, is shown). Run 2's line ends in the middle of a path ("star").
+Paths: the command lines, the output lines and the grep lines held host paths. The results directory of run N is written as
+  `results/live/run-N` (where the committed files are); the path of the fresh clone in the "import path" line is shown relative to
+  the clone's root (`lead_agent/__init__.py`). Nothing else in the kept lines was changed.
+Left out (not copied anywhere): the line naming the login used (it holds no secret), the work / results line (host paths), the git line
+  (it printed the commit title), the pip line, and the final DONE line of each run (host paths).
+Left out of the files and why: leads.sqlite3 (the service's store, a binary file), run.lock (empty), service-all.jsonl and responses-all.jsonl
+  (concatenations of the same start files), n8n-cli.log and n8n.log (n8n's own logs, host paths), the empty *.log files, executions.json (n8n's
+  execution records), workflow.json (check.json says in each run that the export equals the committed workflow file), drafts/*.eml (random
+  n8n Message-IDs, which can hold a digit run), and the two work clones (a venv, a checkout, host paths).
+Code that ran: 7f9f736 (run 1) and 098119c (run 2), Claude Code CLI 2.1.318, model claude-sonnet-5-5, subscription login (not the paid API),
+  real n8n 2.49.9 on 127.0.0.1 with Node 24.24.0.
+Added at import (not part of the logs): the privacy gate flags a digit run of ten or more, and the cost values in the envelopes of
+  start-1/service.jsonl carried float noise (run 1: 14 numbers, run 2: 8 numbers, 17 to 19 digits).
+  Each was written with six decimals (a value that was stored as 0.003814 plus a long tail of nines now reads 0.003814); nothing else in the imported files was changed. The summary
+  files did not change: a fresh `report` over the committed rows gives the same numbers (tests/contract/test_live_results.py).
+------------------------------------------------------------------------
+=== 07:39:38 bash scripts/n8n_local.sh results/live/run-1/start-1
+n8n_local: out results/live/run-1/start-1
+n8n_local: import path lead_agent/__init__.py
+n8n_local: service up; fault: none (smtp-down: no SMTP sink; sheets-down: no Sheets fake until the poster stops)
+n8n_local: credential and workflow leadQualifyDemo1 imported, workflow published
+n8n_local: n8n ready after about 23 s
+n8n_local: webhook registered after about 2 more s
+posted 21 request(s) to the webhook; responses in results/live/run-1/start-1/responses.jsonl
+n8n_local: n8n stopped (exit code 0 after SIGTERM, printed, not checked)
+sanitize_export: 1 workflow(s) written to workflow.json
+read_executions: 21 execution(s) written to executions.json
+PASS every post answered 200 (21/21)
+PASS n8n recorded one successful execution per post (21/21 of 21 posts)
+PASS each first post has exactly one row with the expected status (rows 20, first posts 20, wrong [])
+PASS one draft per qualified lead, none for the others (drafts 10, qualified 10)
+PASS no lead lost: every answered lead has its row or was released for a re-post, no draft without a row (lost [], drafts without a row 0)
+PASS every repeated post is a duplicate: no second row, no second draft (repeated 1, service duplicates 1)
+PASS the export equals the committed workflow file
+check_run: 7 checks, 0 failed
+n8n_local: done, check exit 0, outputs in results/live/run-1/start-1
+=== rc=0 calls=25
+n8n_local rc=0 (non-zero: a check failed or a step stopped; rows stay)
+=== 07:43:33 python -m lead_agent report --records results/live/run-1/start-1//service.jsonl --responses results/live/run-1/start-1/
+{
+  "answered": 20,
+  "cost_usd_per_lead": 0.005288,
+  "cost_usd_total": 0.10577,
+  "counted_calls": 25,
+  "e2e_leads": 20,
+  "e2e_ms_max": 8906,
+  "e2e_ms_mean": 5456,
+  "e2e_ms_median": 4626,
+  "failed_posts": [],
+  "leads": 20,
+  "leads_with_error": [],
+  "leads_without_service_row": [],
+  "qualified_agreement": "19/20",
+  "repair_calls": 5,
+  "segment_agreement": "19/20",
+  "sources": {
+    "model": 13,
+    "model+repair": 4,
+    "rules": 3
+  },
+  "threshold": 60
+}
+=== rc=0 calls=25
+=== e-mail on a non-reserved domain left in results/live/run-1 (expect none):
+=== raw session_id / uuid values left (expect none):
+
+=== 08:19:17 bash scripts/n8n_local.sh results/live/run-2/start-1
+n8n_local: out results/live/run-2/start-1
+n8n_local: import path lead_agent/__init__.py
+n8n_local: service up; fault: none (smtp-down: no SMTP sink; sheets-down: no Sheets fake until the poster stops)
+n8n_local: credential and workflow leadQualifyDemo1 imported, workflow published
+n8n_local: n8n ready after about 30 s
+n8n_local: webhook registered after about 2 more s
+posted 21 request(s) to the webhook; responses in results/live/run-2/start-1/responses.jsonl
+n8n_local: n8n stopped (exit code 0 after SIGTERM, printed, not checked)
+sanitize_export: 1 workflow(s) written to workflow.json
+read_executions: 21 execution(s) written to executions.json
+PASS every post answered 200 (21/21)
+PASS n8n recorded one successful execution per post (21/21 of 21 posts)
+PASS each first post has exactly one row with the expected status (rows 20, first posts 20, wrong [])
+PASS one draft per qualified lead, none for the others (drafts 9, qualified 9)
+PASS no lead lost: every answered lead has its row or was released for a re-post, no draft without a row (lost [], drafts without a row 0)
+PASS every repeated post is a duplicate: no second row, no second draft (repeated 1, service duplicates 1)
+PASS the export equals the committed workflow file
+check_run: 7 checks, 0 failed
+n8n_local: done, check exit 0, outputs in results/live/run-2/start-1
+=== rc=0 calls=22
+n8n_local rc=0 (non-zero: a check failed or a step stopped; rows stay)
+=== 08:23:16 python -m lead_agent report --records results/live/run-2/start-1//service.jsonl --responses results/live/run-2/star
+{
+  "answered": 20,
+  "cost_usd_per_lead": 0.004518,
+  "cost_usd_total": 0.090356,
+  "counted_calls": 22,
+  "e2e_leads": 20,
+  "e2e_ms_max": 9131,
+  "e2e_ms_mean": 4671,
+  "e2e_ms_median": 4100,
+  "failed_posts": [],
+  "leads": 20,
+  "leads_with_error": [],
+  "leads_without_service_row": [],
+  "qualified_agreement": "18/20",
+  "repair_calls": 2,
+  "segment_agreement": "19/20",
+  "sources": {
+    "model": 18,
+    "model+repair": 2
+  },
+  "threshold": 60
+}
+=== rc=0 calls=22
+=== e-mail on a non-reserved domain left in results/live/run-2 (expect none):
+=== raw session_id / uuid values left (expect none):

@@ -1,0 +1,52 @@
+{
+  "checks": [
+    {
+      "check": "every post answered 200",
+      "detail": "21/21",
+      "pass": true
+    },
+    {
+      "check": "n8n recorded one successful execution per post",
+      "detail": "21/21 of 21 posts",
+      "pass": true
+    },
+    {
+      "check": "each first post has exactly one row with the expected status",
+      "detail": "rows 20, first posts 20, wrong []",
+      "pass": true
+    },
+    {
+      "check": "one draft per qualified lead, none for the others",
+      "detail": "drafts 10, qualified 10",
+      "pass": true
+    },
+    {
+      "check": "no lead lost: every answered lead has its row or was released for a re-post, no draft without a row",
+      "detail": "lost [], drafts without a row 0",
+      "pass": true
+    },
+    {
+      "check": "every repeated post is a duplicate: no second row, no second draft",
+      "detail": "repeated 1, service duplicates 1",
+      "pass": true
+    },
+    {
+      "check": "the export equals the committed workflow file",
+      "detail": "",
+      "pass": true
+    }
+  ],
+  "drafts": 10,
+  "executions": 21,
+  "fault": "none",
+  "first_posts": 20,
+  "posts": 21,
+  "posts_before_stop": 0,
+  "repeated_posts": 1,
+  "rows": 20,
+  "rows_by_status": {
+    "not qualified": 10,
+    "qualified": 10
+  },
+  "threshold": 60
+}

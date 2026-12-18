@@ -25,10 +25,16 @@ def test_the_readme_has_every_template_heading_in_order():
     assert positions == sorted(positions)
 
 
-def test_the_live_part_is_marked_not_run_in_readme_results_and_live():
-    marker = "part two, not run yet"
+def test_the_old_not_run_yet_wording_is_gone_and_the_live_runs_have_one_spelling():
     for path in ("README.md", "docs/RESULTS.md", "docs/LIVE.md"):
-        assert marker in (ROOT / path).read_text(), path
+        text = (ROOT / path).read_text()
+        for old in ("part two, not run yet", "Nothing ran live yet", "no live run yet"):
+            assert old not in text, (path, old)
+    live = (ROOT / "docs" / "LIVE.md").read_text()
+    assert live.startswith("# Live qualification run (run on 2026-12-18)\n")
+    assert "\n## What happened\n" in live and "results/live/run-1/" in live
+    assert "Used: 25 of 25 in run 1" in (ROOT / "docs" / "RESULTS.md").read_text()
+    assert "results/live" in README and "not accuracy on real leads" in README
 
 
 def test_the_fakes_are_labelled_as_not_captured_and_the_swap_as_not_run():
