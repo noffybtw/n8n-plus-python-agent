@@ -33,8 +33,20 @@ EXPECTED_TYPES = {
     "Row: qualified": "n8n-nodes-base.httpRequest",
     "Row: not qualified": "n8n-nodes-base.httpRequest",
     "Row: needs review": "n8n-nodes-base.httpRequest",
+    "Run stopped by the service": "n8n-nodes-base.if",
+    "Release lead": "n8n-nodes-base.httpRequest",
+    "Record draft failure": "n8n-nodes-base.httpRequest",
     "Respond to webhook": "n8n-nodes-base.respondToWebhook",
+    "Respond: run stopped": "n8n-nodes-base.respondToWebhook",
+    "Respond: row not written": "n8n-nodes-base.respondToWebhook",
+    "Respond: draft failed": "n8n-nodes-base.respondToWebhook",
 }
+STATUSES = ("qualified", "not qualified", "needs review")
+ROWS = [f"Row: {s}" for s in STATUSES]
+
+
+def targets(name: str, output: int) -> list[str]:
+    return [t["node"] for t in WF["connections"][name]["main"][output]]
 
 
 def test_the_export_parses_as_one_n8n_workflow_with_the_expected_nodes():
@@ -72,12 +84,52 @@ def test_instance_made_values_are_placeholders():
 def test_the_error_output_of_the_service_call_writes_the_needs_review_row():
     q = node(WF, "Qualify lead")
     assert q["onError"] == "continueErrorOutput"
-    main = WF["connections"]["Qualify lead"]["main"]
-    assert [t["node"] for t in main[1]] == ["Row: needs review"]
-    assert [t["node"] for t in WF["connections"]["Row: needs review"]["main"][0]] == [
-        "Respond to webhook"
-    ]
+    assert targets("Qualify lead", 1) == ["Run stopped by the service"]
+    assert targets("Run stopped by the service", 1) == ["Row: needs review"]
+    assert targets("Row: needs review", 0) == ["Respond to webhook"]
     assert "needs review" in node(WF, "Row: needs review")["parameters"]["jsonBody"]
+
+
+@pytest.mark.parametrize("name", ROWS)
+def test_each_row_node_writes_exactly_its_own_status(name):
+    body = node(WF, name)["parameters"]["jsonBody"]
+    quoted = re.findall(r"'(" + "|".join(STATUSES) + r")'", body)
+    assert quoted == [name.removeprefix("Row: ")]
+
+
+def test_the_row_is_written_before_the_draft_and_every_write_has_an_error_output():
+    assert targets("Score at or above threshold", 0) == ["Row: qualified"]
+    assert targets("Row: qualified", 0) == ["Draft reply"]
+    for name in [*ROWS, "Draft reply"]:
+        assert node(WF, name)["onError"] == "continueErrorOutput", name
+    # a failed row: the service releases the lead, the webhook gets 503 and no lead is lost
+    assert targets("Row: qualified", 1) == targets("Row: not qualified", 1) == ["Release lead"]
+    assert targets("Release lead", 0) == targets("Row: needs review", 1)
+    assert targets("Release lead", 0) == ["Respond: row not written"]
+    assert node(WF, "Release lead")["parameters"]["url"].endswith("/release")
+    # a failed draft after its row: recorded, the webhook gets 502
+    assert targets("Draft reply", 1) == ["Record draft failure"]
+    assert targets("Record draft failure", 0) == ["Respond: draft failed"]
+    assert node(WF, "Record draft failure")["parameters"]["url"].endswith("/draft-failed")
+    for name in ("Release lead", "Record draft failure"):
+        assert node(WF, name)["onError"] == "continueRegularOutput"  # the webhook is answered
+
+
+def test_a_stopped_run_is_answered_503_without_a_row():
+    assert targets("Run stopped by the service", 0) == ["Respond: run stopped"]
+    cond = node(WF, "Run stopped by the service")["parameters"]["conditions"]["conditions"][0]
+    assert "run stopped" in cond["leftValue"]  # the service's 503 detail (lead_agent/app.py)
+    codes = {
+        n["name"]: n["parameters"]["options"].get("responseCode", 200)
+        for n in WF["nodes"]
+        if n["type"] == "n8n-nodes-base.respondToWebhook"
+    }
+    assert codes == {
+        "Respond to webhook": 200,
+        "Respond: run stopped": 503,
+        "Respond: row not written": 503,
+        "Respond: draft failed": 502,
+    }
 
 
 def test_the_webhook_answers_through_the_respond_node_and_every_branch_reaches_it():
@@ -90,11 +142,16 @@ def test_the_webhook_answers_through_the_respond_node_and_every_branch_reaches_i
         if t["node"] == "Respond to webhook"
     )
     assert into_respond == [
+        "Draft reply",
         "Is duplicate",
         "Row: needs review",
         "Row: not qualified",
-        "Row: qualified",
     ]
+    responders = [n["name"] for n in WF["nodes"] if n["type"].endswith("respondToWebhook")]
+    for name in responders:  # each one is reached
+        assert any(
+            t["node"] == name for o in WF["connections"].values() for x in o["main"] for t in x
+        )
 
 
 def test_the_draft_has_no_attribution_link_with_the_instance_id():

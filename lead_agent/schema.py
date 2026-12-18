@@ -75,3 +75,11 @@ class QualifyResponse(BaseModel):
     capped: bool = False
     missing_fields: list[str] = Field(default_factory=list)
     repair_calls: int = 0
+
+
+class LeadRef(BaseModel):
+    """Body of POST /release and POST /draft-failed: the lead_hash of a /qualify reply."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    lead_hash: str = Field(pattern=r"^[0-9a-f]{64}$")

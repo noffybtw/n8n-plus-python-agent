@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 import re
 import threading
+import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Protocol
@@ -15,7 +17,7 @@ class ProviderError(RuntimeError):
 
 
 class StopRun(ProviderError):
-    """More calls would be wasted or are not allowed: the lead is answered 500."""
+    """More calls would be wasted or are not allowed: the service latches and answers 503."""
 
 
 class ProviderDown(StopRun):
@@ -24,6 +26,45 @@ class ProviderDown(StopRun):
 
 class BudgetExceeded(StopRun):
     """The live-call cap is used up; the call was not made."""
+
+
+class RepairLimitReached(ProviderError):
+    """The repair starts of the run (retries included) are used up; the lead gets the rules."""
+
+
+class DeadlineExceeded(ProviderError):
+    """No start of this lead could finish before its deadline; the lead is answered 500."""
+
+
+# A start is made only when it can run this long (or its full timeout, if shorter) before the
+# deadline: a shorter start would spend a counted slot on a call that can hardly finish.
+MIN_START_S = 60.0
+
+
+class Deadline:
+    """One deadline per lead, from the moment the service claimed it.
+
+    Each start asks `grant(timeout)` for its timeout before it is counted. The time used is the
+    larger of the clock and the sum of every timeout granted so far (a start may run its whole
+    timeout), so all starts of one lead together never outlast `seconds`.
+    """
+
+    def __init__(self, seconds: float, clock: Callable[[], float] = time.monotonic):
+        self.seconds = seconds
+        self.clock = clock
+        self.started = clock()
+        self.granted = 0.0
+
+    def used(self) -> float:
+        return max(self.clock() - self.started, self.granted)
+
+    def grant(self, timeout: float) -> float:
+        left = self.seconds - self.used()
+        if left < min(timeout, MIN_START_S):
+            raise DeadlineExceeded(f"{left:.0f} s left of the {self.seconds:.0f} s lead deadline")
+        given = min(timeout, left)
+        self.granted += given
+        return given
 
 
 @dataclass(frozen=True)
@@ -41,7 +82,12 @@ class Provider(Protocol):
     model: str
 
     def complete(
-        self, system: str, user: str, kind: str = "call", item: str = ""
+        self,
+        system: str,
+        user: str,
+        kind: str = "call",
+        item: str = "",
+        deadline: Deadline | None = None,
     ) -> Completion: ...
 
 

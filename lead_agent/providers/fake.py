@@ -16,7 +16,7 @@ import copy
 import json
 from collections.abc import Callable
 
-from .base import Completion, ProviderError, reported_model, total_cost
+from .base import Completion, Deadline, ProviderError, reported_model, total_cost
 
 ENVELOPE = {
     "duration_api_ms": 1,
@@ -167,7 +167,16 @@ class FakeProvider:
         self.model = model
         self.calls: list[tuple[str, str, str]] = []
 
-    def complete(self, system: str, user: str, kind: str = "call", item: str = "") -> Completion:
+    def complete(
+        self,
+        system: str,
+        user: str,
+        kind: str = "call",
+        item: str = "",
+        deadline: Deadline | None = None,
+    ) -> Completion:
+        if deadline is not None:
+            deadline.grant(0)  # no process and no timeout: only refused once the deadline passed
         self.calls.append((kind, item, user))
         text = self.respond(system, user, kind)
         env = copy.deepcopy(ENVELOPE)

@@ -112,7 +112,7 @@ def test_bad_sample_truncated_json_is_retried_once_then_fails(tmp_path):
     with pytest.raises(ProviderError):
         p.complete("S", "U", kind="qualify")
     kinds = [json.loads(x)["kind"] for x in (tmp_path / "calls.jsonl").read_text().splitlines()]
-    assert kinds == ["qualify", "retry"]
+    assert kinds == ["qualify", "retry:qualify"]
 
 
 def test_a_non_zero_exit_with_no_output_and_a_missing_binary_stop_at_once(tmp_path):

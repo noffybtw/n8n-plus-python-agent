@@ -64,3 +64,33 @@ def test_every_runtime_dependency_is_in_the_readme_stack_and_decisions():
     decisions = (ROOT / "docs" / "DECISIONS.md").read_text()
     for dep in ("fastapi", "uvicorn", "pydantic", "httpx"):
         assert f"- {dep} - " in stack and f"- {dep}: " in decisions
+
+
+def test_the_readme_states_the_no_lost_lead_rule_the_workflow_follows():
+    table = README.split("## Key decisions", 1)[1].split("\n## ", 1)[0]
+    assert (
+        "Every first post of a lead ends in exactly one of: one sheet row with its status" in table
+    )
+    assert "nothing is lost silently" not in README
+    assert "The row is written before the draft." in README
+    assert '"row written, draft failed"' in README and "`POST /release`" in README
+
+
+def test_a_stop_condition_is_not_described_as_letting_the_batch_go_on():
+    for path in ("docs/DECISIONS.md", "docs/LIVE.md"):
+        text = (ROOT / path).read_text()
+        assert "the batch goes on" not in text, path
+        assert "stop" in text.lower() and "503" in text, path
+
+
+def test_the_limits_name_what_ci_and_the_local_run_did_not_show():
+    limits = README.split("## Failure modes and limits", 1)[1].split("\n## ", 1)[0]
+    for words in (
+        "CI has never run on a GitHub runner",
+        "npx resolves n8n's dependency tree from npm at run time",
+        "the SHAs of the pinned GitHub actions were not re-resolved",
+        "needs Node 24 first on PATH and stops with exit code four",
+        "refuses an output directory that is not empty (exit code two)",
+        "every n8n command starts with `env -i` and an explicit list",
+    ):
+        assert words in limits, words

@@ -2,7 +2,10 @@
 
 Answers EHLO/HELO, MAIL, RCPT, DATA, RSET, NOOP and QUIT; no AUTH, no STARTTLS, no relaying.
 Every message that completes DATA is saved unchanged (dot-unstuffed) as NNNN.eml in the out dir:
-that file is the reply draft. Anything else gets 502; a message over MAX_BYTES gets 552.
+that file is the reply draft. Anything else gets 502; a message over MAX_BYTES gets 552. Lines
+are read whole: a line over MAX_LINE octets (RFC 5321 4.5.3.1.6: 1000 with CRLF) gets
+`500 line too long` and drops the transaction (inside DATA: the reply comes after the lone dot,
+nothing is saved), so the rest of a long line is never read as a command or as the end of DATA.
 Run: python -m fakes.smtp_sink --port <port> --out <dir>
 """
 
@@ -14,8 +17,9 @@ import threading
 from pathlib import Path
 
 MAX_BYTES = 1024 * 1024
-MAX_LINE = 2048
+MAX_LINE = 1000  # octets, CRLF included
 NAME = "smtp-sink"
+LINE_TOO_LONG = b"<line too long>"  # a marker object, compared by identity
 
 
 class SinkServer(socketserver.ThreadingTCPServer):
@@ -48,14 +52,28 @@ class SinkHandler(socketserver.StreamRequestHandler):
         self.wfile.write(text.encode("ascii") + b"\r\n")
         self.wfile.flush()
 
+    def read_line(self) -> tuple[bytes, bool]:
+        """One whole line and whether it was too long (its rest is read and dropped)."""
+        line = self.rfile.readline(MAX_LINE + 1)
+        if len(line) <= MAX_LINE:
+            return line, False
+        rest = line
+        while rest and not rest.endswith(b"\n"):
+            rest = self.rfile.readline(MAX_LINE + 1)
+        return line[:MAX_LINE], True
+
     def handle(self) -> None:
         sender: str | None = None
         rcpts: list[str] = []
         self.reply(f"220 {NAME} ready")
         while True:
-            line = self.rfile.readline(MAX_LINE)
+            line, too_long = self.read_line()
             if not line:
                 return
+            if too_long:
+                sender, rcpts = None, []
+                self.reply("500 line too long")
+                continue
             text = line.decode("utf-8", "replace").rstrip("\r\n")
             verb, _, arg = text.partition(" ")
             verb = verb.upper()
@@ -80,7 +98,9 @@ class SinkHandler(socketserver.StreamRequestHandler):
                 data = self.read_data()
                 if data is None:
                     return
-                if len(data) > MAX_BYTES:
+                if data is LINE_TOO_LONG:
+                    self.reply("500 line too long")
+                elif len(data) > MAX_BYTES:
                     self.reply("552 message too big")
                 else:
                     path = self.server.save(data)
@@ -98,15 +118,20 @@ class SinkHandler(socketserver.StreamRequestHandler):
                 self.reply("502 command not implemented")
 
     def read_data(self) -> bytes | None:
-        """Lines up to the lone dot; a leading dot of a line is removed (RFC 5321 4.5.2)."""
+        """Whole lines up to the lone dot; the leading dot of a line is removed (RFC 5321
+        4.5.2). LINE_TOO_LONG when a line was over MAX_LINE (read to the dot, nothing kept)."""
         chunks: list[bytes] = []
         size = 0
+        too_long = False
         while True:
-            line = self.rfile.readline(MAX_LINE)
+            line, cut = self.read_line()
             if not line:
                 return None
-            if line in (b".\r\n", b".\n"):
-                return b"".join(chunks)
+            too_long = too_long or cut
+            if not cut and line in (b".\r\n", b".\n"):
+                return LINE_TOO_LONG if too_long else b"".join(chunks)
+            if too_long:
+                continue
             if line.startswith(b"."):
                 line = line[1:]
             size += len(line)

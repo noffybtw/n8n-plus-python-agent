@@ -4,8 +4,10 @@ Flags as confirmed with `claude --help` (claude CLI 2.1.299): no tools, no MCP s
 settings files, no CLAUDE.md / skills / plugins / hooks, no slash commands, no session file. The
 system text goes in `--system-prompt`, the lead on stdin, and every call runs in a fresh empty
 temp directory (left in place). Each attempt is counted before the process starts. A timeout or
-an unreadable reply gets one retry (counted too); an error envelope, a binary that cannot start,
-or a non-zero exit with nothing on stdout raises ProviderDown without a retry. The child
+an unreadable reply gets one retry (counted too, as `retry:<kind>`); an error envelope, a binary
+that cannot start, or a non-zero exit with nothing on stdout raises ProviderDown without a retry.
+With a lead deadline, every attempt first asks it for its timeout: an attempt that could not
+finish before the deadline is not started (DeadlineExceeded, nothing counted). The child
 environment never holds an API key, another endpoint or a cloud route (`dropped_from_child`);
 the subscription token CLAUDE_CODE_OAUTH_TOKEN is kept.
 """
@@ -21,6 +23,7 @@ from typing import Any
 
 from .base import (
     Completion,
+    Deadline,
     ProviderDown,
     ProviderError,
     dropped_from_child,
@@ -90,7 +93,10 @@ class ClaudeCliProvider:
     def argv(self, system: str) -> list[str]:
         return [self.executable, *BASE_ARGS, "--model", self.model, "--system-prompt", system]
 
-    def _attempt(self, system: str, user: str, kind: str, item: str) -> Completion | None:
+    def _attempt(
+        self, system: str, user: str, kind: str, item: str, deadline: Deadline | None
+    ) -> Completion | None:
+        timeout = deadline.grant(self.timeout_s) if deadline is not None else self.timeout_s
         self.budget.spend(kind, self.model, item)
         try:
             proc = self.runner(
@@ -98,7 +104,7 @@ class ClaudeCliProvider:
                 input=user,
                 capture_output=True,
                 text=True,
-                timeout=self.timeout_s,
+                timeout=timeout,
                 cwd=self.workdir_factory(),
                 env=child_env(),
                 check=False,
@@ -123,12 +129,19 @@ class ClaudeCliProvider:
             envelope=env,
         )
 
-    def complete(self, system: str, user: str, kind: str = "call", item: str = "") -> Completion:
-        done = self._attempt(system, user, kind, item)
+    def complete(
+        self,
+        system: str,
+        user: str,
+        kind: str = "call",
+        item: str = "",
+        deadline: Deadline | None = None,
+    ) -> Completion:
+        done = self._attempt(system, user, kind, item, deadline)
         for _ in range(self.retries):
             if done is not None:
                 break
-            done = self._attempt(system, user, "retry", item)
+            done = self._attempt(system, user, f"retry:{kind}", item, deadline)
         if done is None:
             raise ProviderError(f"no valid reply from the claude CLI for {item or kind!r}")
         return done

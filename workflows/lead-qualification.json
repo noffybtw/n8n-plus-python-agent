@@ -115,6 +115,25 @@
       },
       {
         "parameters": {
+          "method": "POST",
+          "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
+          "options": {}
+        },
+        "id": "a7f1e6a8-2d0c-4e9b-9a3f-8c4d7e6f9ab7",
+        "name": "Row: qualified",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          880,
+          200
+        ],
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
           "fromEmail": "sales.desk@example.com",
           "toEmail": "={{ $('Lead webhook').first().json.body.email }}",
           "subject": "={{ 'Re: your enquiry, ' + ($('Lead webhook').first().json.body.company || 'your team') }}",
@@ -129,8 +148,8 @@
         "type": "n8n-nodes-base.emailSend",
         "typeVersion": 2.1,
         "position": [
-          880,
-          200
+          1100,
+          100
         ],
         "webhookId": "a6e0d5f7-1c9b-4d8a-8f2e-7b3c6d5e8fa6",
         "credentials": {
@@ -138,25 +157,8 @@
             "id": "smtpSinkFake0001",
             "name": "SMTP sink (local fake)"
           }
-        }
-      },
-      {
-        "parameters": {
-          "method": "POST",
-          "url": "={{ $env.SHEETS_API_URL }}/v4/spreadsheets/{{ $env.SHEET_ID }}/values/Leads!A1:append?valueInputOption=RAW&insertDataOption=INSERT_ROWS&includeValuesInResponse=true",
-          "sendBody": true,
-          "specifyBody": "json",
-          "jsonBody": "={{ JSON.stringify({ range: 'Leads!A1', majorDimension: 'ROWS', values: [[ $('Qualify lead').first().json.lead_hash, $('Lead webhook').first().json.body.email, $('Lead webhook').first().json.body.company || '', 'qualified', $('Qualify lead').first().json.score, $('Qualify lead').first().json.segment, $('Qualify lead').first().json.source, $('Qualify lead').first().json.reason ]] }) }}",
-          "options": {}
         },
-        "id": "a7f1e6a8-2d0c-4e9b-9a3f-8c4d7e6f9ab7",
-        "name": "Row: qualified",
-        "type": "n8n-nodes-base.httpRequest",
-        "typeVersion": 4.2,
-        "position": [
-          1100,
-          200
-        ]
+        "onError": "continueErrorOutput"
       },
       {
         "parameters": {
@@ -174,6 +176,41 @@
         "position": [
           880,
           400
+        ],
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "conditions": {
+            "options": {
+              "caseSensitive": true,
+              "leftValue": "",
+              "typeValidation": "strict",
+              "version": 2
+            },
+            "conditions": [
+              {
+                "id": "f6e0d5f8-2c0b-4e9a-8f3d-8c4e7f6a9b10",
+                "leftValue": "={{ JSON.stringify($json.error ?? '').includes('run stopped') }}",
+                "rightValue": "",
+                "operator": {
+                  "type": "boolean",
+                  "operation": "true",
+                  "singleValue": true
+                }
+              }
+            ],
+            "combinator": "and"
+          },
+          "options": {}
+        },
+        "id": "f6e0d5f8-2c0b-4e9a-8f3d-8c4e7f6a9b11",
+        "name": "Run stopped by the service",
+        "type": "n8n-nodes-base.if",
+        "typeVersion": 2.2,
+        "position": [
+          440,
+          500
         ]
       },
       {
@@ -190,9 +227,48 @@
         "type": "n8n-nodes-base.httpRequest",
         "typeVersion": 4.2,
         "position": [
-          440,
+          660,
+          600
+        ],
+        "onError": "continueErrorOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.LEAD_SERVICE_URL }}/release",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ lead_hash: $('Qualify lead').first().json.lead_hash }) }}",
+          "options": {}
+        },
+        "id": "0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c41",
+        "name": "Release lead",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1100,
           500
-        ]
+        ],
+        "onError": "continueRegularOutput"
+      },
+      {
+        "parameters": {
+          "method": "POST",
+          "url": "={{ $env.LEAD_SERVICE_URL }}/draft-failed",
+          "sendBody": true,
+          "specifyBody": "json",
+          "jsonBody": "={{ JSON.stringify({ lead_hash: $('Qualify lead').first().json.lead_hash }) }}",
+          "options": {}
+        },
+        "id": "1b2c3d4e-5f6a-4b7c-9d8e-0f1a2b3c4d52",
+        "name": "Record draft failure",
+        "type": "n8n-nodes-base.httpRequest",
+        "typeVersion": 4.2,
+        "position": [
+          1320,
+          0
+        ],
+        "onError": "continueRegularOutput"
       },
       {
         "parameters": {
@@ -204,8 +280,59 @@
         "type": "n8n-nodes-base.respondToWebhook",
         "typeVersion": 1.1,
         "position": [
-          1320,
+          1540,
           300
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ stopped: true, detail: 'run stopped by the lead service: post the remaining leads after the cause is fixed' }) }}",
+          "options": {
+            "responseCode": 503
+          }
+        },
+        "id": "2c3d4e5f-6a7b-4c8d-8e9f-1a2b3c4d5e63",
+        "name": "Respond: run stopped",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          660,
+          800
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ row_written: false, detail: 'sheet row not written; the lead is kept, post it again' }) }}",
+          "options": {
+            "responseCode": 503
+          }
+        },
+        "id": "3d4e5f6a-7b8c-4d9e-9f0a-2b3c4d5e6f74",
+        "name": "Respond: row not written",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1320,
+          600
+        ]
+      },
+      {
+        "parameters": {
+          "respondWith": "json",
+          "responseBody": "={{ JSON.stringify({ row_written: true, draft_written: false, detail: 'row written, draft failed' }) }}",
+          "options": {
+            "responseCode": 502
+          }
+        },
+        "id": "4e5f6a7b-8c9d-4e0f-8a1b-3c4d5e6f7a85",
+        "name": "Respond: draft failed",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.1,
+        "position": [
+          1540,
+          0
         ]
       }
     ],
@@ -226,6 +353,24 @@
           [
             {
               "node": "Is duplicate",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Run stopped by the service",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Run stopped by the service": {
+        "main": [
+          [
+            {
+              "node": "Respond: run stopped",
               "type": "main",
               "index": 0
             }
@@ -261,7 +406,7 @@
         "main": [
           [
             {
-              "node": "Draft reply",
+              "node": "Row: qualified",
               "type": "main",
               "index": 0
             }
@@ -275,22 +420,36 @@
           ]
         ]
       },
-      "Draft reply": {
+      "Row: qualified": {
         "main": [
           [
             {
-              "node": "Row: qualified",
+              "node": "Draft reply",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Release lead",
               "type": "main",
               "index": 0
             }
           ]
         ]
       },
-      "Row: qualified": {
+      "Draft reply": {
         "main": [
           [
             {
               "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Record draft failure",
               "type": "main",
               "index": 0
             }
@@ -305,6 +464,13 @@
               "type": "main",
               "index": 0
             }
+          ],
+          [
+            {
+              "node": "Release lead",
+              "type": "main",
+              "index": 0
+            }
           ]
         ]
       },
@@ -313,6 +479,35 @@
           [
             {
               "node": "Respond to webhook",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Respond: row not written",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Release lead": {
+        "main": [
+          [
+            {
+              "node": "Respond: row not written",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Record draft failure": {
+        "main": [
+          [
+            {
+              "node": "Respond: draft failed",
               "type": "main",
               "index": 0
             }

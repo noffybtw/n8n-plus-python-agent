@@ -27,6 +27,9 @@ ENV = re.compile(r"\$env\.([A-Z_]+)")
 
 def field(expr: str) -> str:
     m = re.search(r"\$json\.([a-z_]+)", expr)
+    named = re.search(r"\.includes\('([^']+)'\)", expr)
+    if m and named:
+        return f"{m.group(1)} names '{named.group(1)}'"
     return m.group(1) if m else expr
 
 
@@ -45,6 +48,8 @@ def label(node: dict) -> str:
         return f"{node['name']} ({kind} to {env[0] if env else 'a fixed URL'} {tail})"
     if kind == "Webhook":
         return f"{node['name']} ({kind} {p.get('httpMethod', 'GET')} /{p.get('path', '')})"
+    if kind == "Respond to Webhook":
+        return f"{node['name']} ({kind}, {p.get('options', {}).get('responseCode', 200)})"
     return f"{node['name']} ({kind})"
 
 

@@ -10,12 +10,20 @@ from __future__ import annotations
 
 import json
 import re
+import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
 
-from .providers.base import Completion, Provider, ProviderError
+from .providers.base import (
+    Completion,
+    Deadline,
+    DeadlineExceeded,
+    Provider,
+    ProviderError,
+    StopRun,
+)
 from .rules import apply_rules, missing_fields, rules_fallback
 from .schema import Lead, ModelAnswer, Segment
 
@@ -32,6 +40,10 @@ REPAIR_SYSTEM = (
     "Answer again with the JSON object only."
 )
 FENCE = re.compile(r"\A```(?:json)?\s*(.*?)\s*```\Z", re.S)
+# One deadline per lead, from the claim: below the 300 s timeout of the workflow's "Qualify lead"
+# node (a test reads that timeout from the export), so n8n never gives up on a lead the service
+# is still working on.
+DEADLINE_S = 270.0
 
 
 class AnswerProblem(ValueError):
@@ -80,16 +92,28 @@ def always(_: Lead) -> bool:
 class Qualifier:
     """`may_repair(lead)` says whether a repair call is still allowed (the live run caps them)."""
 
-    def __init__(self, provider: Provider, may_repair: Callable[[Lead], bool] = always):
+    def __init__(
+        self,
+        provider: Provider,
+        may_repair: Callable[[Lead], bool] = always,
+        deadline_s: float = DEADLINE_S,
+        clock: Callable[[], float] = time.monotonic,
+    ):
         self.provider = provider
         self.may_repair = may_repair
+        self.deadline_s = deadline_s
+        self.clock = clock
 
-    def qualify(self, lead: Lead, item: str = "") -> Outcome:
+    def qualify(self, lead: Lead, item: str = "", deadline: Deadline | None = None) -> Outcome:
         """ProviderError from the first call propagates (the service answers 500); after an
-        invalid answer one repair call is made, and if that fails in any way the rules answer."""
+        invalid answer one repair call is made, and if that fails the rules answer. A stop of the
+        run (StopRun) and the lead deadline (DeadlineExceeded) propagate from the repair too."""
+        deadline = deadline or Deadline(self.deadline_s, self.clock)
         completions: list[Completion] = []
         problems: list[str] = []
-        first = self.provider.complete(SYSTEM, lead_prompt(lead), kind="qualify", item=item)
+        first = self.provider.complete(
+            SYSTEM, lead_prompt(lead), kind="qualify", item=item, deadline=deadline
+        )
         completions.append(first)
         answer, source, repairs = None, "model", 0
         try:
@@ -104,11 +128,14 @@ class Qualifier:
                         repair_prompt(lead, first.text, str(exc)),
                         kind="repair",
                         item=item,
+                        deadline=deadline,
                     )
                     completions.append(again)
                     answer, source = parse_answer(again.text), "model+repair"
                 except AnswerProblem as exc2:
                     problems.append(str(exc2))
+                except (StopRun, DeadlineExceeded):
+                    raise
                 except ProviderError as exc3:
                     problems.append(f"repair call failed: {type(exc3).__name__}")
         if answer is None:

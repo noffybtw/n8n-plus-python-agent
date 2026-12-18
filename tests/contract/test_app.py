@@ -62,4 +62,5 @@ def test_healthz_names_the_provider():
     assert client_for(create_app(FakeProvider())).get("/healthz").json() == {
         "status": "ok",
         "provider": "fake",
+        "stopped": None,
     }

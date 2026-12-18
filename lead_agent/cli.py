@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import subprocess
 import sys
 import warnings
 from pathlib import Path
@@ -26,7 +27,7 @@ from .store import LeadStore
 DEFAULT_LEADS = workflow.ROOT / "data" / "leads.jsonl"
 
 
-def build_app(args: argparse.Namespace):
+def build_app(args: argparse.Namespace, runner=subprocess.run):
     from .app import create_app
 
     may_repair = None
@@ -36,16 +37,20 @@ def build_app(args: argparse.Namespace):
             raise SystemExit(f"{found[0]} is set: refusing (subscription login only)")
         if args.calls is None:
             raise SystemExit("--calls is required with the claude-cli provider")
-        budget = CallBudget(args.calls, args.cap)
-        provider = ClaudeCliProvider(budget, model=args.model, timeout_s=args.cli_timeout)
+        budget = CallBudget(args.calls, args.cap, max_repairs=args.max_repairs)
+        provider = ClaudeCliProvider(
+            budget, model=args.model, timeout_s=args.cli_timeout, runner=runner
+        )
 
         def may_repair(_lead) -> bool:
+            # repair starts of the run so far, a repair's retry included (budget.of_kind)
             return budget.used_of_kind("repair") < args.max_repairs
     else:
         provider = FakeProvider()
     store = LeadStore(args.db) if args.db else LeadStore()
+    store.fail_pending()  # a claim a stopped service left pending can be claimed again
     kwargs = {"may_repair": may_repair} if may_repair else {}
-    return create_app(provider, store, records=args.records, **kwargs)
+    return create_app(provider, store, records=args.records, stop_marker=args.stop_marker, **kwargs)
 
 
 def cmd_serve(args: argparse.Namespace) -> int:
@@ -93,13 +98,21 @@ def cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+POST_STOPPED = 3  # `post` exit code: the poster stopped after a 503 (README "Run it")
+
+
 def cmd_post(args: argparse.Namespace) -> int:
-    n = post.post_all(args.url, post.read_leads(args.leads), args.out, args.repeat, args.timeout)
-    print(f"posted {n} request(s) to the webhook; responses in {args.out}")
+    done = post.post_all(args.url, post.read_leads(args.leads), args.out, args.repeat, args.timeout)
+    print(f"posted {done.posted} request(s) to the webhook; responses in {args.out}")
+    if done.stopped:
+        print(f"stopped: {done.stopped}")
+        return POST_STOPPED
     return 0
 
 
 def cmd_report(args: argparse.Namespace) -> int:
+    if len(args.records) != len(args.responses):
+        raise ValueError("give one --responses file per --records file (one pair per start)")
     threshold = workflow.threshold(workflow.load_export(args.workflow))
     summary = report.report(
         args.leads, args.records, args.responses, threshold, args.out, args.calls
@@ -108,18 +121,26 @@ def cmd_report(args: argparse.Namespace) -> int:
     return 0
 
 
+# the last of these rows of a lead says whether its sheet row is written
+WRITTEN = {"qualified", "reused", "draft_failed"}
+NOT_WRITTEN = {"error", "stopped", "released"}
+
+
 def cmd_remaining(args: argparse.Namespace) -> int:
-    """Leads without a stored answer in any of the given service record files (RESUME)."""
-    done = {
-        row["ref"]
-        for path in args.records
-        for row in read_rows(path)
-        if row.get("outcome") == "qualified"
-    }
+    """Leads whose sheet row is not written according to the service records (RESUME): never
+    answered, answered 500 or 503, or answered and then released because the row failed."""
+    rows_all = [row for path in args.records for row in read_rows(path)]
+    ref_of = {r["lead_hash"]: r["ref"] for r in rows_all if r.get("ref") and r.get("lead_hash")}
+    last: dict[str, str] = {}
+    for row in rows_all:
+        ref = row.get("ref") or ref_of.get(row.get("lead_hash", ""))
+        if ref and row.get("outcome") in WRITTEN | NOT_WRITTEN:
+            last[ref] = row["outcome"]
+    done = {ref for ref, outcome in last.items() if outcome in WRITTEN}
     rows = [x for x in Path(args.leads).read_text(encoding="utf-8").splitlines() if x.strip()]
     left = [x for x in rows if json.loads(x)["lead"]["ref"] not in done]
     Path(args.out).write_text("".join(x + "\n" for x in left), encoding="utf-8")
-    print(f"{len(left)} of {len(rows)} lead(s) without a stored answer written to {args.out}")
+    print(f"{len(left)} of {len(rows)} lead(s) without a written row written to {args.out}")
     return 0
 
 
@@ -151,8 +172,9 @@ def main(argv: list[str] | None = None) -> int:
         "--cli-timeout",
         type=float,
         default=120.0,
-        help="seconds per CLI start; a start and its retry stay inside the 300 s node timeout",
+        help="seconds per CLI start at most; all starts of a lead share one deadline (qualify.py)",
     )
+    p.add_argument("--stop-marker", type=Path, help="file written when the run is stopped")
     p.set_defaults(func=cmd_serve)
 
     p = sub.add_parser("post", help="post leads to the n8n webhook")
@@ -165,8 +187,8 @@ def main(argv: list[str] | None = None) -> int:
 
     p = sub.add_parser("report", help="numbers of a run from its stored rows")
     p.add_argument("--leads", type=Path, default=DEFAULT_LEADS)
-    p.add_argument("--records", type=Path, required=True)
-    p.add_argument("--responses", type=Path, required=True)
+    p.add_argument("--records", type=Path, nargs="+", required=True, help="one file per start")
+    p.add_argument("--responses", type=Path, nargs="+", required=True, help="same starts, order")
     p.add_argument("--calls", type=Path)
     p.add_argument("--workflow", type=Path, default=workflow.EXPORT)
     p.add_argument("--out", type=Path, required=True)

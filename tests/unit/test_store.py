@@ -23,15 +23,31 @@ def test_lead_hash_ignores_case_and_spacing_but_not_content():
 
 
 words = st.lists(st.text(alphabet="abcdefXYZ.,!", min_size=1, max_size=12), min_size=1, max_size=30)
+ZERO_WIDTH_SPACE, SOFT_HYPHEN = chr(0x200B), chr(0x00AD)
+# Unicode category Cf: invisible in a form, dropped before NFKC
+FORMAT_CHARS = [ZERO_WIDTH_SPACE, SOFT_HYPHEN, chr(0x200C), chr(0x200D), chr(0x2060), chr(0xFEFF)]
 
 
 @settings(max_examples=60, deadline=None)
-@given(words=words, gaps=st.lists(st.sampled_from([" ", "  ", "\t", "\n"]), min_size=30))
-@example(words=["a" * 12] * 30, gaps=["\n"] * 30)
-def test_any_respacing_or_recasing_of_a_message_gives_the_same_hash(words, gaps):
+@given(
+    words=words,
+    gaps=st.lists(st.sampled_from([" ", "  ", "\t", "\n"]), min_size=30),
+    hidden=st.lists(st.sampled_from(["", *FORMAT_CHARS]), min_size=30),
+)
+@example(words=["a" * 12] * 30, gaps=["\n"] * 30, hidden=[""] * 30)
+@example(words=["order"] * 3, gaps=[" "] * 30, hidden=[ZERO_WIDTH_SPACE] * 30)
+@example(words=["order"] * 3, gaps=[" "] * 30, hidden=[SOFT_HYPHEN] * 30)
+def test_any_respacing_or_recasing_of_a_message_gives_the_same_hash(words, gaps, hidden):
     plain = " ".join(words)
-    spaced = "".join(w + gaps[i] for i, w in enumerate(words))
+    spaced = "".join(w[:2] + hidden[i] + w[2:] + gaps[i] for i, w in enumerate(words))
     assert lead_hash("x@example.net", plain) == lead_hash("X@Example.NET", spaced.upper())
+
+
+def test_zero_width_space_and_soft_hyphen_do_not_make_a_second_lead():
+    base = lead_hash("maya.lindqvist@example.com", "Cafe order, please call")
+    for ch in (ZERO_WIDTH_SPACE, SOFT_HYPHEN):
+        assert lead_hash("maya.lindqvist@example.com", f"Cafe or{ch}der, please call") == base
+        assert lead_hash(f"maya.lind{ch}qvist@example.com", "Cafe order, please call") == base
 
 
 def test_claim_once_then_duplicate():
