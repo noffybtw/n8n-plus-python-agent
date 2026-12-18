@@ -4,9 +4,9 @@
   "cost_usd_total": 0.0,
   "counted_calls": null,
   "e2e_leads": 20,
-  "e2e_ms_max": 1978,
-  "e2e_ms_mean": 559,
-  "e2e_ms_median": 400,
+  "e2e_ms_max": 679,
+  "e2e_ms_mean": 272,
+  "e2e_ms_median": 240,
   "failed_posts": [],
   "leads": 20,
   "leads_with_error": [
