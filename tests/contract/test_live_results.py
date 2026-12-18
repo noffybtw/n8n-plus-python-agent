@@ -282,7 +282,14 @@ def test_every_live_number_in_results_readme_and_live_md_equals_the_committed_fi
                 assert f"{want[n][key]} [{rid}]" in readme, (rid, "README")
             near = rf"{re.escape(str(want[n][key]))}\b[^()\n]{{0,40}}\(row {rid}\)"
             assert re.search(near, live), (rid, "LIVE.md")
-    assert max(int(r[1:]) for r in rows) == 37
+    assert set(rows) == {f"R{i}" for i in range(1, 39)}
+    count = rows["R38"]  # the test count of the import commit, from its raw pytest output
+    raw_count = (ROOT / count[8]).read_text(encoding="utf-8")
+    passed = re.search(r"(\d+) passed", raw_count)
+    assert passed and count[2] == passed.group(1)
+    assert count[7] == "f7c557d" and count[6] == "E1"
+    assert f"{count[2]} [R38] tests passed on a fresh clone of the live-import" in readme
+    assert "169 [R1] on the code commit" in readme
     assert "E2: the two live runs" in results and "Claude Code CLI 2.1.318" in results
     assert "claude-sonnet-5-5` through the subscription (not the paid API)" in results
     assert "real n8n 2.49.9" in results and "Node 24.24.0" in results
