@@ -1,6 +1,6 @@
 # Bad samples of the results run
 
-From results/20261218-tests/bad-samples-pytest.txt and results/20261218-n8n/check.json (code commit 5b32c07).
+From results/20261218-tests/bad-samples-pytest.txt and results/20261218-n8n/check.json (code commit 356d75f).
 
 | Bad sample | Service level (pytest) | Through the real n8n (scripts/check_run.py) |
 |---|---|---|
